@@ -1,6 +1,3 @@
-<%# Coberturas que el experto puede marcar. Se generan desde las tablas eco_variable_groups y
-    eco_variables: el name de cada checkbox es el id de la cobertura en la base de datos, que es lo
-    que leen species_controller.js (al marcar) y models/get_thresholds.js.erb (al restaurar). %>
 <div id="eco_var_accordion">
 	<v-accordion class="vAccordion--default">
 		<% EcoVariableGroup.roots.includes(children: :eco_variables).each do |group| %>
