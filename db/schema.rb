@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_02_04_194750) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_18_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -26,10 +26,32 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_04_194750) do
     t.index ["user_id"], name: "index_downloads_on_user_id"
   end
 
+  create_table "eco_variable_groups", id: :serial, force: :cascade do |t|
+    t.integer "code", null: false
+    t.string "name", limit: 255, null: false
+    t.string "name_en", limit: 255
+    t.text "description"
+    t.text "description_en"
+    t.integer "parent_id"
+    t.datetime "created_at", default: -> { "now()" }, null: false
+    t.datetime "updated_at", default: -> { "now()" }, null: false
+    t.index ["code"], name: "index_eco_variable_groups_on_code", unique: true
+    t.index ["parent_id"], name: "index_eco_variable_groups_on_parent_id"
+  end
+
   create_table "eco_variables", id: :serial, force: :cascade do |t|
     t.string "name", limit: 255, null: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.integer "code"
+    t.integer "layer_value"
+    t.string "name_en", limit: 255
+    t.text "description"
+    t.text "description_en"
+    t.integer "eco_variable_group_id"
+    t.index ["code"], name: "index_eco_variables_on_code", unique: true
+    t.index ["eco_variable_group_id"], name: "index_eco_variables_on_eco_variable_group_id"
+    t.index ["layer_value"], name: "index_eco_variables_on_layer_value", unique: true
   end
 
   create_table "eco_variables_species", id: :serial, force: :cascade do |t|
@@ -209,6 +231,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_04_194750) do
 
   add_foreign_key "downloads", "model_uses", on_update: :restrict, on_delete: :restrict
   add_foreign_key "downloads", "users", on_update: :restrict, on_delete: :restrict
+  add_foreign_key "eco_variable_groups", "eco_variable_groups", column: "parent_id"
+  add_foreign_key "eco_variables", "eco_variable_groups"
   add_foreign_key "eco_variables_species", "eco_variables", on_update: :restrict, on_delete: :restrict
   add_foreign_key "eco_variables_species", "users", on_update: :restrict, on_delete: :restrict
   add_foreign_key "groups", "group_states", on_update: :restrict, on_delete: :restrict
